@@ -1,19 +1,16 @@
 # Terraform Projects
 
-Multi-cloud Terraform lab and POC stacks for AWS, Azure, GCP, and OCI — plus
-**VAST Data provider** examples under [`vastdata/`](vastdata/).
+Multi-cloud Terraform stacks for AWS, Azure, GCP, and OCI — plus **VAST Data provider** examples under [`vastdata/`](vastdata/).
 
-Each leaf folder is typically a self-contained root module you can
-`init` / `plan` / `apply`. Shared Linux/Windows bootstrap lives under
-[`scripts/`](scripts/).
+Each folder is typically a self-contained root module you can `init` / `plan` / `apply`. Shared Linux/Windows cloud-init bootstrap lives under [`scripts/`](scripts/).
 
 ## Start here
 
 | Example | Path |
 |---------|------|
-| VAST auth smoke test | [`vastdata/simple_query/`](vastdata/simple_query/) |
-| VAST POC baseline (views/users) | [`vastdata/basic_cluster/`](vastdata/basic_cluster/) |
-| GCP project roll-up | [`gcp/configure-project/`](gcp/configure-project/) |
+| VAST authentication test | [`vastdata/simple_query/`](vastdata/simple_query/) |
+| VAST Baseline (views/users) | [`vastdata/basic_cluster/`](vastdata/basic_cluster/) |
+| GCP project configuration roll-up | [`gcp/configure-project/`](gcp/configure-project/) |
 | AWS Linux clients (`multi_vm`) | [`aws/ec2/multi_vm/`](aws/ec2/multi_vm/) |
 | GCP Linux clients (`multi_vm`) | [`gcp/VMs/multi_vm/`](gcp/VMs/multi_vm/) |
 | Azure Linux clients (`multi_vm`) | [`azure/VMs/multi_vm/`](azure/VMs/multi_vm/) |
@@ -21,9 +18,8 @@ Each leaf folder is typically a self-contained root module you can
 
 ## Linux POC clients → day-2 Ansible
 
-Terraform + [`scripts/cloud-init/`](scripts/cloud-init/) births tools-ready VMs (user **`strata`**, NFS *packages* only).
-Install the VAST NFS **kernel driver** and lab polish with
-[kvietmeier/ansible](https://github.com/kvietmeier/ansible):
+Terraform + [`scripts/cloud-init/`](scripts/cloud-init/) creates a tools-ready VM (user **`strata`**, NFS utilities, fio, iperf3, etc.).  
+Install the VAST NFS **kernel driver** and additional client configuration with [kvietmeier/ansible](https://github.com/kvietmeier/ansible):
 
 ```bash
 ansible-playbook -i inventory.ini site.yml --tags client,install_driver
@@ -32,7 +28,7 @@ ansible-playbook -i inventory.ini site.yml --tags client,install_driver
 Same naming on every cloud: `multi_vm` / `multi_vm_map`, prefix `kv-`, optional mineral `vm_names`
 (`copper`, `lead`, `zinc`, `moly`, `silver`, `gold`).
 
-Copy any `*.tfvars.example` → `*.tfvars` (gitignored) before apply.
+Copy any `*.tfvars.example` → `*.tfvars` (`*.tfvars` is gitignored) before apply.
 
 ## Quick start
 
