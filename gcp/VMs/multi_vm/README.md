@@ -1,11 +1,10 @@
-# multi_vm — identical Linux client pool (GCP)
+# multi_vm: Identical Linux client pool (GCP)
 
-Creates N private-only GCE VMs with shared cloud-init, a single SSH user
-(**`strata`**), subnet, and SA. No public IP (IAP / bastion).
+- Creates N private-only GCP VMs with shared cloud-init, a single SSH user (**`strata`**), subnet, and SA. No public IP.
+- Naming and functionality is mirrored in; [`aws/ec2/multi_vm`](../../../aws/ec2/multi_vm/) and [`azure/VMs/multi_vm`](../../../azure/VMs/multi_vm/).
+- Unique per-VM specs using a map() vs. list (): [`../multi_vm_map/`](../multi_vm_map/).
 
-Mirrors [`aws/ec2/multi_vm`](../../../aws/ec2/multi_vm/) and
-[`azure/VMs/multi_vm`](../../../azure/VMs/multi_vm/). Unique per-VM specs:
-[`../multi_vm_map/`](../multi_vm_map/).
+---
 
 ## Naming
 
@@ -14,7 +13,7 @@ Mirrors [`aws/ec2/multi_vm`](../../../aws/ec2/multi_vm/) and
 | Named list (demo default) | `vm_name_prefix` + `vm_names` | `kv-copper` … `kv-gold` |
 | Numbered | `vm_name_prefix` + `vm_base_name` + `vm_count` | `kv-linux01`, … |
 
-One metadata SSH user on every host (`ssh_user = "strata"`) — not per-VM `labuserNN`.
+- Creates one SSH user on every host (`ssh_user = "strata"`).
 
 ## Deploy
 
@@ -33,11 +32,14 @@ Optional static private IPs: `assign_static_ip = true` + `ip_start_offset`.
 
 - `vm_names`, `vm_private_ips`, `vm_users`
 - IAP `ssh_commands`
+- gcloud `start|stop\serial port` commands
 
-## Day-2 — POC / demo ready
+## Day-2
+
+NFS driver, extra users, elbencho scripts, etc.
 
 ```bash
-# after filling inventory.ini from vm_private_ips
+# After updating inventory.ini from vm_private_ips
 ansible-playbook -i inventory.ini site.yml --tags client,install_driver
 ```
 
