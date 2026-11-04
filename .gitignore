@@ -73,6 +73,9 @@ terraform.rc
 !**/create.env.example
 
 
+# Cursor local agent rules/settings — keep out of the public tree
+.cursor/
+
 ###========================== Default entries
 HISTORY.txt
 README.txt
