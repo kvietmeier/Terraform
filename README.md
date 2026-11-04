@@ -1,6 +1,6 @@
 # Terraform Projects
 
-Multi-cloud Terraform stacks for AWS, Azure, GCP, and OCI — plus **VAST Data provider** examples under [`vastdata/`](vastdata/).
+Multi-cloud Terraform stacks for AWS, Azure, GCP, OCI, **VAST Data provider** examples under [`vastdata/`](vastdata/).
 
 Each folder is typically a self-contained root module you can `init` / `plan` / `apply`. Shared Linux/Windows cloud-init bootstrap lives under [`scripts/`](scripts/).
 

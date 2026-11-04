@@ -1,7 +1,7 @@
 # view_policy_schema/ — documented view-policy schema reference
 
 Fully annotated **view policy schema** for the VAST Data Terraform provider,
-plus compact examples. The provider docs and Swagger never laid this out in one
+plus simple examples. The provider docs and Swagger never laid this out in one
 place — this folder is that reference.
 
 Use it to see every policy field (with defaults and comments), then copy what
