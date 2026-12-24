@@ -1,11 +1,11 @@
 # Cloud-init — multi-cloud lab bootstrap
 
-Standardized Linux VM user-data for AWS, Azure, and GCP (Debian/Ubuntu and RHEL-family).
+Standardized Linux VM user-data for AWS, Azure, GCP, and Proxmox (Debian/Ubuntu and RHEL-family).
 
 - **YAML** installs the standard devops toolset (`packages:`)
 - **`lab_bootstrap.sh`** does everything that branches by OS/cloud (chrony, user **`strata`**, optional bench compiles)
 
-NFS *client packages* (`nfs-common` / `nfs-utils`) are installed here. The VAST NFS **kernel driver** is day-2 Ansible — [`vast_nfs`](https://github.com/kvietmeier/ansible/tree/main/roles/vast_nfs) via `site.yml --tags install_driver`. Client fleets: [`aws/ec2/multi_vm`](../../aws/ec2/multi_vm/), [`gcp/VMs/multi_vm`](../../gcp/VMs/multi_vm/), [`azure/VMs/multi_vm`](../../azure/VMs/multi_vm/).
+NFS *client packages* (`nfs-common` / `nfs-utils`) are installed here. The VAST NFS **kernel driver** is day-2 Ansible — [`vast_nfs`](https://github.com/kvietmeier/ansible/tree/main/roles/vast_nfs) via `site.yml --tags install_driver`. Client fleets: [`aws/ec2/multi_vm`](../../aws/ec2/multi_vm/), [`gcp/VMs/multi_vm`](../../gcp/VMs/multi_vm/), [`azure/VMs/multi_vm`](../../azure/VMs/multi_vm/), [`proxmox/VMs/multi_vm`](../../proxmox/VMs/multi_vm/).
 
 ## Files
 

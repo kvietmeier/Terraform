@@ -1,6 +1,6 @@
 # Terraform Projects
 
-Multi-cloud Terraform stacks for AWS, Azure, GCP, OCI, **VAST Data provider** examples under [`vastdata/`](vastdata/).
+Multi-cloud Terraform stacks for AWS, Azure, GCP, OCI, Proxmox, **VAST Data provider** examples under [`vastdata/`](vastdata/).
 
 Each folder is typically a self-contained root module you can `init` / `plan` / `apply`. Shared Linux/Windows cloud-init bootstrap lives under [`scripts/`](scripts/).
 
@@ -14,6 +14,7 @@ Each folder is typically a self-contained root module you can `init` / `plan` / 
 | AWS Linux clients (`multi_vm`) | [`aws/ec2/multi_vm/`](aws/ec2/multi_vm/) |
 | GCP Linux clients (`multi_vm`) | [`gcp/VMs/multi_vm/`](gcp/VMs/multi_vm/) |
 | Azure Linux clients (`multi_vm`) | [`azure/VMs/multi_vm/`](azure/VMs/multi_vm/) |
+| Proxmox Linux clients (`multi_vm`) | [`proxmox/VMs/multi_vm/`](proxmox/VMs/multi_vm/) |
 | Shared cloud-init / Windows | [`scripts/`](scripts/) |
 
 ## Linux POC clients → day-2 Ansible
@@ -51,6 +52,7 @@ terraform apply
 ├── azure/               # Azure: CoreInfra, VMs, AKS, AVD, templates
 ├── gcp/                 # GCP: CoreInfra, configure-project, VMs, GKE, TPU
 ├── oci/                 # Oracle Cloud stacks
+├── proxmox/             # Proxmox VE lab VMs (bpg/proxmox)
 ├── vastdata/            # VAST Data provider examples
 ├── scripts/             # Shared cloud-init / Windows helpers
 ├── LICENSE.md
@@ -64,6 +66,7 @@ terraform apply
 | [`gcp/`](gcp/) | VPCs/firewalls/DNS, project roll-up, VMs, GKE | [`gcp/README.md`](gcp/README.md) |
 | [`aws/`](aws/) | EC2 / IAM patterns | `aws/` |
 | [`oci/`](oci/) | OCI templates | [`oci/README.md`](oci/README.md) |
+| [`proxmox/`](proxmox/) | Proxmox VE lab clients | [`proxmox/README.md`](proxmox/README.md) |
 | [`scripts/`](scripts/) | Cloud-init, Windows specialize | [`scripts/README.md`](scripts/README.md) |
 
 ## Conventions

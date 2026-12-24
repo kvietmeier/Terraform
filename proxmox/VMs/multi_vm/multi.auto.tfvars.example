@@ -1,0 +1,49 @@
+###===================================================================================###
+#
+#  File:  multi.auto.tfvars.example
+#  Copy to multi.auto.tfvars (gitignored) — Terraform loads *.auto.tfvars automatically.
+#
+###===================================================================================###
+
+proxmox_endpoint     = "https://192.168.1.10:8006/"
+proxmox_api_token    = "terraform@pve!provider=00000000-0000-0000-0000-000000000000"
+proxmox_tls_insecure = true
+
+node_name            = "pve"
+datastore_id         = "local-lvm"
+snippet_datastore_id = "local" # needs iso + import content types
+bridge               = "vmbr0"
+# vlan_id            = 10
+
+vm_name_prefix = "kv-"
+# Mode B — named fleet (preferred for demos)
+vm_names = ["copper", "lead", "zinc"]
+
+# Mode A — numbered fallback (leave vm_names = [] to use):
+# vm_count     = 3
+# vm_base_name = "linux"   # → kv-linux01, …
+
+# Optional fixed VMIDs (null = Proxmox auto-assign)
+# vm_id_start = 200
+
+ssh_user     = "strata"
+ssh_key_file = "../../../secrets/ssh_keys.txt"
+
+cpu_cores    = 2
+memory_mb    = 4096
+disk_size_gb = 50
+
+assign_static_ip = false
+# ip_cidr         = "192.168.1.0/24"
+# ip_gateway      = "192.168.1.1"
+# ip_start_offset = 20
+
+# Rocky 9 GenericCloud (override URL/file_name only if pinning a build)
+# cloud_image_url       = "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
+# cloud_image_file_name = "Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
+# cloud_image_user      = "rocky"
+
+# First apply downloads the cloud image and waits for lab_bootstrap (fio/elbencho).
+bootstrap_timeout = 3600
+
+tags = ["terraform", "lab-client"]

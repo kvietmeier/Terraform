@@ -129,6 +129,8 @@ prepare_ansible_ssh() {
 
     for candidate in \
         /home/ubuntu/.ssh/authorized_keys \
+        /home/rocky/.ssh/authorized_keys \
+        /home/cloud-user/.ssh/authorized_keys \
         /home/ec2-user/.ssh/authorized_keys \
         /home/azureuser/.ssh/authorized_keys \
         /home/opc/.ssh/authorized_keys \
