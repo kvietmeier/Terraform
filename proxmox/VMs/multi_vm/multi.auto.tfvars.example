@@ -11,7 +11,7 @@ proxmox_tls_insecure = true
 
 node_name            = "pve"
 datastore_id         = "local-lvm"
-snippet_datastore_id = "local" # needs iso + import content types
+snippet_datastore_id = "local" # needs ISO + Import content types
 bridge               = "vmbr0"
 # vlan_id            = 10
 
@@ -38,12 +38,14 @@ assign_static_ip = false
 # ip_gateway      = "192.168.1.1"
 # ip_start_offset = 20
 
-# Rocky 9 GenericCloud (override URL/file_name only if pinning a build)
+# Prefer an Import already on the datastore (skips download):
+# cloud_image_file_id = "local:import/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
+# Or leave null and let Terraform download:
 # cloud_image_url       = "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
 # cloud_image_file_name = "Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
-# cloud_image_user      = "rocky"
+cloud_image_user = "rocky"
 
-# First apply downloads the cloud image and waits for lab_bootstrap (fio/elbencho).
+# Waits for lab_bootstrap (fio/elbencho) on first boot.
 bootstrap_timeout = 3600
 
 tags = ["terraform", "lab-client"]

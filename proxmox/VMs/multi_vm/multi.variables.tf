@@ -133,6 +133,12 @@ variable "cloud_image_user" {
   default     = "rocky"
 }
 
+variable "cloud_image_file_id" {
+  description = "Existing Import volume ID (e.g. filer:import/Rocky-9-….qcow2). null = download via cloud_image_url"
+  type        = string
+  default     = null
+}
+
 variable "assign_static_ip" {
   description = "If true, assign static IPv4 from ip_cidr + ip_start_offset"
   type        = bool

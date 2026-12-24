@@ -3,18 +3,28 @@
 #  File:  multi.main.tf
 #  Created By: Karl Vietmeier
 #
-#  Provisions N Proxmox VMs from an Ubuntu cloud image with shared cloud-init
-#  (scripts/cloud-init). Uses proxmox_cloudinit_bootstrap (NoCloud seed via API —
-#  no node SSH / snippets datastore required).
+#  Provisions N Proxmox VMs from a Rocky 9 cloud image with shared cloud-init
+#  (scripts/cloud-init). Uses proxmox_cloudinit_bootstrap (NoCloud seed via API -
+#  no node SSH / snippets datastore required). Set cloud_image_file_id to reuse
+#  an Import already on the datastore (skips download).
 #
 ###===================================================================================###
 
-resource "proxmox_download_file" "ubuntu_cloud_image" {
+resource "proxmox_download_file" "rocky_cloud_image" {
+  count = var.cloud_image_file_id == null ? 1 : 0
+
   content_type = "import"
   datastore_id = var.snippet_datastore_id
   node_name    = var.node_name
   url          = var.cloud_image_url
   file_name    = var.cloud_image_file_name
+}
+
+locals {
+  cloud_image_id = coalesce(
+    var.cloud_image_file_id,
+    try(proxmox_download_file.rocky_cloud_image[0].id, null)
+  )
 }
 
 # MIME multipart: (1) qemu-guest-agent + SSH keys, (2) universal lab tools bootstrap.
@@ -97,7 +107,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
   disk {
     datastore_id = var.datastore_id
-    import_from  = proxmox_download_file.ubuntu_cloud_image.id
+    import_from  = local.cloud_image_id
     interface    = "virtio0"
     iothread     = true
     discard      = "on"

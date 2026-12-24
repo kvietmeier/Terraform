@@ -19,8 +19,9 @@ Provider: [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/la
 | Proxmox VE 8.x / 9.x | 9.x preferred by the provider |
 | Terraform ≥ 1.6 | |
 | API token | `Datastore.Allocate`, `VM.Allocate`, `VM.Config.*`, `VM.Monitor`, `VM.PowerMgmt` on the target path; ISO upload on the seed datastore |
-| Datastore `local` (or override) | **Import** + **ISO** content types enabled (Datacenter → Storage) |
-| Disk datastore | e.g. `local-lvm` |
+| Seed / Import datastore | **Import** + **ISO** content types (UI: Storage → Import / ISO Images) |
+| Disk datastore | shared or local (e.g. `local-lvm`, NFS filer) |
+| Optional existing image | Set `cloud_image_file_id` (e.g. `filer:import/Rocky-9-….qcow2`) to skip download |
 | Bridge | e.g. `vmbr0` with DHCP or plan static IPs |
 | SSH public key file | Injected for `ubuntu` + `strata` |
 
