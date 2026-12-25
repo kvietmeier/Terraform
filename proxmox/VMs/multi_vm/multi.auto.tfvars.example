@@ -29,6 +29,9 @@ vm_names = ["copper", "lead", "zinc"]
 ssh_user     = "strata"
 ssh_key_file = "../../../secrets/ssh_keys.txt"
 
+# Proxmox console (root + rocky) — SSH remains key-only
+console_password = "changeme"
+
 cpu_cores    = 2
 memory_mb    = 4096
 disk_size_gb = 50

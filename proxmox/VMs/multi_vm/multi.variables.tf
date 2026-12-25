@@ -97,6 +97,12 @@ variable "ssh_key_file" {
   type        = string
 }
 
+variable "console_password" {
+  description = "Password for Proxmox console login (root + cloud image user). SSH stays key-only."
+  type        = string
+  sensitive   = true
+}
+
 variable "cpu_cores" {
   description = "vCPU cores per VM"
   type        = number

@@ -44,12 +44,20 @@ data "cloudinit_config" "lab" {
     package_update: true
     packages:
       - qemu-guest-agent
+    # Console login only — do not enable SSH password auth
+    ssh_pwauth: false
+    chpasswd:
+      expire: false
+      list: |
+        root:${var.console_password}
+        ${var.cloud_image_user}:${var.console_password}
     users:
       - default
       - name: ${var.cloud_image_user}
         groups: [wheel]
         shell: /bin/bash
         sudo: ALL=(ALL) NOPASSWD:ALL
+        lock_passwd: false
         ssh_authorized_keys:
     ${indent(4, join("\n", [for k in local.ssh_keys : "- ${k}"]))}
       - name: ${var.ssh_user}
@@ -60,13 +68,33 @@ data "cloudinit_config" "lab" {
         lock_passwd: true
         ssh_authorized_keys:
     ${indent(4, join("\n", [for k in local.ssh_keys : "- ${k}"]))}
+    write_files:
+      - path: /usr/local/sbin/unlock-qemu-ga.sh
+        permissions: "0755"
+        content: |
+          #!/bin/bash
+          # Rocky/RHEL 9: allow guest-file-* so Proxmox/agent can read guest files
+          set -e
+          conf=/etc/sysconfig/qemu-ga
+          [[ -f $$conf ]] || exit 0
+          # Prefixed allow-list (bpg docs)
+          sed -i -E '/^FILTER_RPC_ARGS=/ s/--allow-rpcs=/--allow-rpcs=guest-file-open,guest-file-close,guest-file-read,guest-file-write,/' "$$conf"
+          # Append before closing quote if still missing (common Rocky 9 layout)
+          if ! grep -q 'guest-file-open' "$$conf"; then
+            sed -i 's/guest-get-cpustats"/guest-get-cpustats,guest-file-open,guest-file-close,guest-file-read,guest-file-write"/' "$$conf"
+          fi
+          # Older blacklist / block-rpcs style
+          sed -i -E '/^(BLACKLIST_RPC|BLOCK_RPCS)=/ { s/guest-file-(open|read|close|write),?//g; s/,("?)$$/\1/; }' "$$conf"
+          command -v setsebool >/dev/null && setsebool -P virt_qemu_ga_read_nonsecurity_files on || true
+          systemctl enable qemu-guest-agent
+          systemctl restart qemu-guest-agent
     runcmd:
-      # RHEL-family: allow guest-agent to read cloud-init result (proxmox_cloudinit_bootstrap)
-      - sed -i -E '/^FILTER_RPC_ARGS=/ s/--allow-rpcs=/--allow-rpcs=guest-file-open,guest-file-read,guest-file-close,/' /etc/sysconfig/qemu-ga
-      - sed -i -E '/^(BLACKLIST_RPC|BLOCK_RPCS)=/ { s/guest-file-(open|read|close),?//g; s/,("?)$$/\1/; }' /etc/sysconfig/qemu-ga
-      - setsebool -P virt_qemu_ga_read_nonsecurity_files on
-      - [systemctl, enable, --now, qemu-guest-agent]
-      - [systemctl, restart, qemu-guest-agent]
+      - [/usr/local/sbin/unlock-qemu-ga.sh]
+    # Bootstrap waits for poweroff (avoids guest-file-open during cloud-init)
+    power_state:
+      mode: poweroff
+      timeout: 36000
+      condition: true
     EOT
   }
 
@@ -141,7 +169,9 @@ resource "proxmox_cloudinit_bootstrap" "lab" {
   vm_id        = proxmox_virtual_environment_vm.vm[each.key].vm_id
   datastore_id = var.snippet_datastore_id
   timeout      = var.bootstrap_timeout
-  user_data    = data.cloudinit_config.lab[each.key].rendered
+  # Rocky blocks guest-file-*; wait for guest poweroff instead of reading result.json
+  wait_for  = "poweroff"
+  user_data = data.cloudinit_config.lab[each.key].rendered
 
   network_config = yamlencode({
     version = 1

@@ -23,7 +23,8 @@ Provider: [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/la
 | Disk datastore | shared or local (e.g. `local-lvm`, NFS filer) |
 | Optional existing image | Set `cloud_image_file_id` (e.g. `filer:import/Rocky-9-….qcow2`) to skip download |
 | Bridge | e.g. `vmbr0` with DHCP or plan static IPs |
-| SSH public key file | Injected for `ubuntu` + `strata` |
+| SSH public key file | Injected for image user (`rocky`) + `strata` |
+| `console_password` | Proxmox console login for `root` + image user; SSH stays key-only |
 
 No SSH to the Proxmox **node** and no snippets datastore: cloud-init is applied once via
 `proxmox_cloudinit_bootstrap` (temporary NoCloud seed ISO over the API).
