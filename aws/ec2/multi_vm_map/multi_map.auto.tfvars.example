@@ -38,10 +38,14 @@ vm_name_prefix = "kv-"
 
 # Keys = short names → instance Name kv-copper, kv-lead, …
 vms = {
-  copper = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
-  lead   = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
-  zinc   = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
-  moly   = { machine_type = "m6i.4xlarge", bootdisk_size = 512, os_type = "ubuntu" }
-  silver = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "rocky" }
-  gold   = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  copper  = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  lead    = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  zinc    = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  moly    = { machine_type = "m6i.4xlarge", bootdisk_size = 512, os_type = "ubuntu" }
+  silver  = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "rocky" }
+  gold    = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  granite = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  basalt  = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  gabbro  = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
+  gneiss  = { machine_type = "m6i.2xlarge", bootdisk_size = 256, os_type = "ubuntu" }
 }

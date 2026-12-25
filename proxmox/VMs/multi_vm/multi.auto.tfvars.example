@@ -17,7 +17,7 @@ bridge               = "vmbr0"
 
 vm_name_prefix = "kv-"
 # Mode B — named fleet (preferred for demos)
-vm_names = ["copper", "lead", "zinc"]
+vm_names = ["copper", "lead", "zinc", "moly", "silver", "gold", "granite", "basalt", "gabbro", "gneiss"]
 
 # Mode A — numbered fallback (leave vm_names = [] to use):
 # vm_count     = 3

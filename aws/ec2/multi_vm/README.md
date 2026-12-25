@@ -11,7 +11,7 @@ host, use [`../multi_vm_map/`](../multi_vm_map/).
 
 | Mode | Vars | Example names |
 |------|------|---------------|
-| Named list (demo default) | `vm_name_prefix` + `vm_names` | `kv-copper` … `kv-gold` |
+| Named list (demo default) | `vm_name_prefix` + `vm_names` | `kv-copper` … `kv-gneiss` |
 | Numbered | `vm_name_prefix` + `vm_base_name` + `vm_count` | `kv-linux01`, `kv-linux02`, … |
 
 SSH / Ansible user: **`strata`** (universal cloud-init).

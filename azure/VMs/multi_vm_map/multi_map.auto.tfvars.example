@@ -24,10 +24,14 @@ existing_subnet_name = "subnet-clients"
 
 # Keys = short names → VM name kv-copper, …
 vms = {
-  copper = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
-  lead   = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
-  zinc   = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
-  moly   = { vm_size = "Standard_E4bds_v5", data_disk_count = 2 }
-  silver = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
-  gold   = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  copper  = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  lead    = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  zinc    = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  moly    = { vm_size = "Standard_E4bds_v5", data_disk_count = 2 }
+  silver  = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  gold    = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  granite = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  basalt  = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  gabbro  = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
+  gneiss  = { vm_size = "Standard_E2bds_v5", data_disk_count = 1 }
 }

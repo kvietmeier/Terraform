@@ -13,7 +13,7 @@ vpc_name    = "default"
 subnet_name = "default"
 
 vm_name_prefix = "kv-"
-vm_names       = ["copper", "lead", "zinc", "moly", "silver", "gold"]
+vm_names       = ["copper", "lead", "zinc", "moly", "silver", "gold", "granite", "basalt", "gabbro", "gneiss"]
 
 ssh_user      = "strata"
 machine_type  = "e2-standard-4"

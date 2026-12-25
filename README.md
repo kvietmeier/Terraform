@@ -27,7 +27,7 @@ ansible-playbook -i inventory.ini site.yml --tags client,install_driver
 ```
 
 Same naming on every cloud: `multi_vm` / `multi_vm_map`, prefix `kv-`, optional mineral `vm_names`
-(`copper`, `lead`, `zinc`, `moly`, `silver`, `gold`).
+(`copper`, `lead`, `zinc`, `moly`, `silver`, `gold`, `granite`, `basalt`, `gabbro`, `gneiss`).
 
 Copy any `*.tfvars.example` → `*.tfvars` (`*.tfvars` is gitignored) before apply.
 

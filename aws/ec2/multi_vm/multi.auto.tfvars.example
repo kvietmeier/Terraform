@@ -35,9 +35,9 @@ os_amis = {
   }
 }
 
-# Mode B — named fleet (preferred for demos): kv-copper … kv-gold
+# Mode B — named fleet (preferred for demos): kv-copper … kv-gneiss
 vm_name_prefix = "kv-"
-vm_names       = ["copper", "lead", "zinc", "moly", "silver", "gold"]
+vm_names       = ["copper", "lead", "zinc", "moly", "silver", "gold", "granite", "basalt", "gabbro", "gneiss"]
 
 # Mode A — numbered fallback (leave vm_names = [] to use):
 # vm_count     = 3

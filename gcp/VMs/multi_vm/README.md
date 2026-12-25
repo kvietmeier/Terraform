@@ -10,7 +10,7 @@
 
 | Mode | Vars | Example names |
 |------|------|---------------|
-| Named list (demo default) | `vm_name_prefix` + `vm_names` | `kv-copper` … `kv-gold` |
+| Named list (demo default) | `vm_name_prefix` + `vm_names` | `kv-copper` … `kv-gneiss` |
 | Numbered | `vm_name_prefix` + `vm_base_name` + `vm_count` | `kv-linux01`, … |
 
 - Creates one SSH user on every host (`ssh_user = "strata"`).

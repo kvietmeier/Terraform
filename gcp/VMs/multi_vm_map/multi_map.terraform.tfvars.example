@@ -57,6 +57,30 @@ vms = {
     os_image      = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
     ip_octet      = "26"
   }
+  granite = {
+    machine_type  = "e2-standard-4"
+    bootdisk_size = "100"
+    os_image      = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    ip_octet      = "27"
+  }
+  basalt = {
+    machine_type  = "e2-standard-4"
+    bootdisk_size = "100"
+    os_image      = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    ip_octet      = "28"
+  }
+  gabbro = {
+    machine_type  = "e2-standard-4"
+    bootdisk_size = "100"
+    os_image      = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    ip_octet      = "29"
+  }
+  gneiss = {
+    machine_type  = "e2-standard-4"
+    bootdisk_size = "100"
+    os_image      = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    ip_octet      = "30"
+  }
 }
 
 service_account = {
