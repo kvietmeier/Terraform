@@ -98,7 +98,7 @@ variable "ssh_key_file" {
 }
 
 variable "console_password" {
-  description = "Password for Proxmox console login (root + cloud image user). SSH stays key-only."
+  description = "Password for root, cloud image user, and strata (console + SSH password auth)."
   type        = string
   sensitive   = true
 }

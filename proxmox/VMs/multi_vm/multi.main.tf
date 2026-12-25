@@ -45,9 +45,9 @@ data "cloudinit_config" "lab" {
     packages:
       - qemu-guest-agent
     # Rocky GenericCloud defaults disable_root: true (locks root). Override for
-    # Proxmox VGA/serial console. SSH password auth stays off (keys only).
+    # Proxmox console + lab SSH password login (same password for root/rocky/strata).
     disable_root: false
-    ssh_pwauth: false
+    ssh_pwauth: true
     chpasswd:
       expire: false
       users:
@@ -55,6 +55,9 @@ data "cloudinit_config" "lab" {
           password: ${jsonencode(var.console_password)}
           type: text
         - name: ${var.cloud_image_user}
+          password: ${jsonencode(var.console_password)}
+          type: text
+        - name: ${var.ssh_user}
           password: ${jsonencode(var.console_password)}
           type: text
     users:
@@ -73,39 +76,34 @@ ${join("\n", [for k in local.ssh_keys : "          - ${k}"])}
         groups: [wheel]
         shell: /bin/bash
         sudo: ALL=(ALL) NOPASSWD:ALL
-        lock_passwd: true
+        lock_passwd: false
         ssh_authorized_keys:
 ${join("\n", [for k in local.ssh_keys : "          - ${k}"])}
     write_files:
-      # Belt-and-suspenders: MIME merge can drop ssh_authorized_keys on strata
+      # b64 avoids YAML | indent eating the key material (was leaving empty authorized_keys)
       - path: /etc/ssh/lab_authorized_keys
         permissions: "0644"
-        content: |
-${join("\n", [for k in local.ssh_keys : "          ${k}"])}
+        encoding: b64
+        content: ${base64encode(join("\n", concat(local.ssh_keys, [""])))}
       - path: /usr/local/sbin/unlock-qemu-ga.sh
         permissions: "0755"
         content: |
           #!/bin/bash
           # Rocky/RHEL 9: allow guest-file-* so Proxmox/agent can read guest files
-          set -e
           conf=/etc/sysconfig/qemu-ga
           [[ -f $$conf ]] || exit 0
-          # Prefixed allow-list (bpg docs)
-          sed -i -E '/^FILTER_RPC_ARGS=/ s/--allow-rpcs=/--allow-rpcs=guest-file-open,guest-file-close,guest-file-read,guest-file-write,/' "$$conf"
-          # Append before closing quote if still missing (common Rocky 9 layout)
+          sed -i -E '/^FILTER_RPC_ARGS=/ s/--allow-rpcs=/--allow-rpcs=guest-file-open,guest-file-close,guest-file-read,guest-file-write,/' "$$conf" || true
           if ! grep -q 'guest-file-open' "$$conf"; then
-            sed -i 's/guest-get-cpustats"/guest-get-cpustats,guest-file-open,guest-file-close,guest-file-read,guest-file-write"/' "$$conf"
+            sed -i 's/guest-get-cpustats"/guest-get-cpustats,guest-file-open,guest-file-close,guest-file-read,guest-file-write"/' "$$conf" || true
           fi
-          # Older blacklist / block-rpcs style
-          sed -i -E '/^(BLACKLIST_RPC|BLOCK_RPCS)=/ { s/guest-file-(open|read|close|write),?//g; s/,("?)$$/\1/; }' "$$conf"
+          sed -i -E '/^(BLACKLIST_RPC|BLOCK_RPCS)=/ { s/guest-file-(open|read|close|write),?//g; s/,("?)$$/\1/; }' "$$conf" || true
           command -v setsebool >/dev/null && setsebool -P virt_qemu_ga_read_nonsecurity_files on || true
-          systemctl enable qemu-guest-agent
-          systemctl restart qemu-guest-agent
+          systemctl enable qemu-guest-agent || true
+          systemctl restart qemu-guest-agent || true
       - path: /usr/local/sbin/install-lab-ssh-keys.sh
         permissions: "0755"
         content: |
           #!/bin/bash
-          set -e
           keys=/etc/ssh/lab_authorized_keys
           [[ -s $$keys ]] || exit 0
           for home_user in root ${var.cloud_image_user} ${var.ssh_user}; do
@@ -145,6 +143,17 @@ ${join("\n", [for k in local.ssh_keys : "          ${k}"])}
     filename     = "lab.yaml"
     # Same rendered file as aws/gcp/azure multi_vm (re-run scripts/cloud-init/render_cloud_init.sh after bootstrap edits)
     content = file("${local.ci_path}/cloud-init-universal.yaml")
+  }
+
+  # After lab users/bootstrap: re-apply keys (universal users: strata has no ssh_authorized_keys)
+  part {
+    content_type = "text/cloud-config"
+    filename     = "keys-final.yaml"
+    content      = <<-EOT
+    #cloud-config
+    runcmd:
+      - [/usr/local/sbin/install-lab-ssh-keys.sh]
+    EOT
   }
 }
 

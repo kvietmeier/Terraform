@@ -24,7 +24,7 @@ Provider: [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/la
 | Optional existing image | Set `cloud_image_file_id` (e.g. `filer:import/Rocky-9-….qcow2`) to skip download |
 | Bridge | e.g. `vmbr0` with DHCP or plan static IPs |
 | SSH public key file | Injected for image user (`rocky`) + `strata` |
-| `console_password` | Proxmox console login for `root` + image user; SSH stays key-only |
+| `console_password` | Password for `root`, image user (`rocky`), and `strata` (console + SSH) |
 
 No SSH to the Proxmox **node** and no snippets datastore: cloud-init is applied once via
 `proxmox_cloudinit_bootstrap` (temporary NoCloud seed ISO over the API).
@@ -107,9 +107,9 @@ or stop that process, then retry. Do not run two applies in the same directory a
 
 ### Watch cloud-init from the Proxmox console
 
-Set `console_password` in `multi.auto.tfvars`. Login as `root` (or `rocky`) on the
-VM console (SSH stays key-only). Config sets `disable_root: false` because Rocky
-GenericCloud otherwise locks root even after `chpasswd`.
+Set `console_password` in `multi.auto.tfvars`. Same password for `root`, `rocky`, and
+`strata` on console and SSH (`ssh_pwauth: true`). Config sets `disable_root: false`
+because Rocky GenericCloud otherwise locks root even after `chpasswd`.
 
 ```bash
 cloud-init status --long
