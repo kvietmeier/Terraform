@@ -29,9 +29,13 @@ Provider: [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/la
 No SSH to the Proxmox **node** and no snippets datastore: cloud-init is applied once via
 `proxmox_cloudinit_bootstrap` (temporary NoCloud seed ISO over the API).
 
-First `apply` downloads the Rocky 9 cloud image and blocks until cloud-init finishes
-(lab tool compiles can take a long time - default wait is 3600s). Image default user
-is `rocky`; Ansible/day-2 still use `strata`.
+Bootstrap uses `wait_for = "poweroff"`: cloud-init runs lab tools, then powers the
+guest off; Terraform removes the seed ISO and starts the VM. Lab tool compiles often
+take **10–90+ minutes** - set `bootstrap_timeout` high enough (e.g. `7200`). Image
+default user is `rocky`; Ansible/day-2 still use `strata`.
+
+Point `ssh_key_file` at your lab public key (e.g. copy from `~/.ssh/admin_keys/lab_key_ed25519.pub`
+into `secrets/ssh_keys.txt`).
 
 ## Naming
 
@@ -64,3 +68,57 @@ ansible-playbook -i inventory.ini site.yml --tags client,install_driver
 ```
 
 Day-2 roles: [kvietmeier/ansible](https://github.com/kvietmeier/ansible).
+
+## Troubleshooting / hygiene
+
+### Leftover seed ISO (`cloudinit-bootstrap-<vmid>.iso already exists`)
+
+Interrupted or timed-out bootstrap leaves the NoCloud seed on the ISO datastore.
+Delete it before the next apply (replace `<vmid>` / storage / node as needed):
+
+```bash
+# UI: Storage → ISO Images → delete cloudinit-bootstrap-<vmid>.iso
+# Eject from the VM CDROM first if the VM still exists.
+
+ENDPOINT=$(grep proxmox_endpoint multi.auto.tfvars | sed 's/.*= *"\(.*\)"/\1/' | sed 's:/*$::')
+TOKEN=$(grep proxmox_api_token multi.auto.tfvars | sed 's/.*= *"\(.*\)"/\1/')
+curl -sk -X DELETE -H "Authorization: PVEAPIToken=${TOKEN}" \
+  "${ENDPOINT}/api2/json/nodes/var-sol-prox01/storage/filer-data-var3-sol-prox/content/filer-data-var3-sol-prox%3Aiso%2Fcloudinit-bootstrap-<vmid>.iso"
+```
+
+Then `terraform apply` again.
+
+### VM deleted in UI but still in Terraform state
+
+```bash
+terraform state list
+terraform state rm 'proxmox_virtual_environment_vm.vm["kv-copper"]'
+# also remove bootstrap if present:
+# terraform state rm 'proxmox_cloudinit_bootstrap.lab["kv-copper"]'
+# delete leftover seed ISO (above), then:
+terraform apply
+```
+
+### State lock (`Error acquiring the state lock`)
+
+Another `terraform apply`/`destroy` on this machine still holds `terraform.tfstate`
+(often a long bootstrap). Find it (`ps aux | grep terraform`), wait for it to finish,
+or stop that process, then retry. Do not run two applies in the same directory at once.
+
+### Watch cloud-init from the Proxmox console
+
+Set `console_password` in `multi.auto.tfvars`. Login as `root` (or `rocky`) on the
+VM console (SSH stays key-only):
+
+```bash
+cloud-init status --long
+tail -f /var/log/cloud-init-output.log
+```
+
+Password / SSH keys only apply on **first boot**. After changing them, destroy and
+recreate the VM (or `-replace` the VM resource) - do not expect an in-place update.
+
+### API token 403 on create
+
+User/group ACLs do not always cover an API token with privilege separation. Add an
+ACL for the **token** on `/`, or recreate the token with privilege separation off.
