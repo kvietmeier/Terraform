@@ -44,22 +44,30 @@ data "cloudinit_config" "lab" {
     package_update: true
     packages:
       - qemu-guest-agent
-    # Console login only — do not enable SSH password auth
+    # Rocky GenericCloud defaults disable_root: true (locks root). Override for
+    # Proxmox VGA/serial console. SSH password auth stays off (keys only).
+    disable_root: false
     ssh_pwauth: false
     chpasswd:
       expire: false
-      list: |
-        root:${var.console_password}
-        ${var.cloud_image_user}:${var.console_password}
+      users:
+        - name: root
+          password: ${jsonencode(var.console_password)}
+          type: text
+        - name: ${var.cloud_image_user}
+          password: ${jsonencode(var.console_password)}
+          type: text
     users:
       - default
+      - name: root
+        lock_passwd: false
       - name: ${var.cloud_image_user}
         groups: [wheel]
         shell: /bin/bash
         sudo: ALL=(ALL) NOPASSWD:ALL
         lock_passwd: false
         ssh_authorized_keys:
-    ${indent(4, join("\n", [for k in local.ssh_keys : "- ${k}"]))}
+${join("\n", [for k in local.ssh_keys : "          - ${k}"])}
       - name: ${var.ssh_user}
         gecos: Strata lab user
         groups: [wheel]
@@ -67,8 +75,13 @@ data "cloudinit_config" "lab" {
         sudo: ALL=(ALL) NOPASSWD:ALL
         lock_passwd: true
         ssh_authorized_keys:
-    ${indent(4, join("\n", [for k in local.ssh_keys : "- ${k}"]))}
+${join("\n", [for k in local.ssh_keys : "          - ${k}"])}
     write_files:
+      # Belt-and-suspenders: MIME merge can drop ssh_authorized_keys on strata
+      - path: /etc/ssh/lab_authorized_keys
+        permissions: "0644"
+        content: |
+${join("\n", [for k in local.ssh_keys : "          ${k}"])}
       - path: /usr/local/sbin/unlock-qemu-ga.sh
         permissions: "0755"
         content: |
@@ -88,8 +101,37 @@ data "cloudinit_config" "lab" {
           command -v setsebool >/dev/null && setsebool -P virt_qemu_ga_read_nonsecurity_files on || true
           systemctl enable qemu-guest-agent
           systemctl restart qemu-guest-agent
+      - path: /usr/local/sbin/install-lab-ssh-keys.sh
+        permissions: "0755"
+        content: |
+          #!/bin/bash
+          set -e
+          keys=/etc/ssh/lab_authorized_keys
+          [[ -s $$keys ]] || exit 0
+          for home_user in root ${var.cloud_image_user} ${var.ssh_user}; do
+            if [[ $$home_user == root ]]; then
+              home=/root
+            else
+              id "$$home_user" >/dev/null 2>&1 || continue
+              home=/home/$$home_user
+            fi
+            mkdir -p "$$home/.ssh"
+            touch "$$home/.ssh/authorized_keys"
+            while IFS= read -r line; do
+              [[ -z $$line || $$line == \#* ]] && continue
+              grep -qxF "$$line" "$$home/.ssh/authorized_keys" || echo "$$line" >> "$$home/.ssh/authorized_keys"
+            done < "$$keys"
+            chmod 700 "$$home/.ssh"
+            chmod 600 "$$home/.ssh/authorized_keys"
+            if [[ $$home_user == root ]]; then
+              chown -R root:root "$$home/.ssh"
+            else
+              chown -R "$$home_user:$$home_user" "$$home/.ssh"
+            fi
+          done
     runcmd:
       - [/usr/local/sbin/unlock-qemu-ga.sh]
+      - [/usr/local/sbin/install-lab-ssh-keys.sh]
     # Bootstrap waits for poweroff (avoids guest-file-open during cloud-init)
     power_state:
       mode: poweroff

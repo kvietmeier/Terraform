@@ -108,7 +108,8 @@ or stop that process, then retry. Do not run two applies in the same directory a
 ### Watch cloud-init from the Proxmox console
 
 Set `console_password` in `multi.auto.tfvars`. Login as `root` (or `rocky`) on the
-VM console (SSH stays key-only):
+VM console (SSH stays key-only). Config sets `disable_root: false` because Rocky
+GenericCloud otherwise locks root even after `chpasswd`.
 
 ```bash
 cloud-init status --long
@@ -117,6 +118,8 @@ tail -f /var/log/cloud-init-output.log
 
 Password / SSH keys only apply on **first boot**. After changing them, destroy and
 recreate the VM (or `-replace` the VM resource) - do not expect an in-place update.
+If console login fails on an already-booting VM, that apply predates the fix - finish
+or destroy, delete any leftover seed ISO, then apply again.
 
 ### API token 403 on create
 
